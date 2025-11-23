@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Hospital Management System{% endblock %}
+
+{% block content %}
+<h1>Hospital Management System</h1>
+
+<div style="padding: 20px 0;">
+    <h2>Welcome to the Hospital Management System</h2>
+    <p style="margin: 20px 0; line-height: 1.6;">
+        This system manages the pharmacy and billing workflow for hospital patients.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px;">
+        <div style="background-color: #ecf0f1; padding: 25px; border-radius: 6px; border-left: 4px solid #3498db;">
+            <h3 style="color: #2c3e50; margin-bottom: 15px;">Pharmacy</h3>
+            <p style="margin-bottom: 15px; color: #555;">
+                View patients waiting for medicine dispensing. Check stock availability and dispense prescribed medicines.
+            </p>
+            <a href="{{ url_for('pharmacy') }}" class="btn btn-primary">Go to Pharmacy</a>
+        </div>
+
+        <div style="background-color: #ecf0f1; padding: 25px; border-radius: 6px; border-left: 4px solid #27ae60;">
+            <h3 style="color: #2c3e50; margin-bottom: 15px;">Billing</h3>
+            <p style="margin-bottom: 15px; color: #555;">
+                Process payments for patients. View consultation fees and medicine costs, then mark as paid.
+            </p>
+            <a href="{{ url_for('billing') }}" class="btn btn-success">Go to Billing</a>
+        </div>
+    </div>
+
+    <div style="margin-top: 40px; padding: 20px; background-color: #fff3cd; border-radius: 6px; border: 1px solid #ffc107;">
+        <h3 style="color: #856404; margin-bottom: 10px;">Setup Instructions</h3>
+        <p style="color: #856404;">
+            If this is your first time running the application, please initialize the database with sample data:
+            <a href="{{ url_for('init_db') }}" style="color: #0056b3; font-weight: 600;">Initialize Database</a>
+        </p>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <h3>Patient Workflow:</h3>
+        <ol style="line-height: 2; margin-top: 15px; margin-left: 20px;">
+            <li><strong>Registration:</strong> Patient is registered in the system</li>
+            <li><strong>Consultation:</strong> Doctor examines patient and prescribes medicines</li>
+            <li><strong>Pharmacy:</strong> Pharmacist dispenses prescribed medicines</li>
+            <li><strong>Billing:</strong> Cashier processes payment</li>
+            <li><strong>Completed:</strong> Patient checkout</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

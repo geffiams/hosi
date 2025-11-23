@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Pharmacy - Hospital Management System{% endblock %}
+
+{% block content %}
+<h1>Pharmacy - Dispense Medicines</h1>
+
+{% if patient_data %}
+    {% for data in patient_data %}
+    <div class="patient-card">
+        <div class="patient-info">
+            <h2>{{ data.patient.name }}</h2>
+            <p><span>Patient ID:</span> {{ data.patient.id }}</p>
+            <p><span>Age:</span> {{ data.patient.age }} | <span>Gender:</span> {{ data.patient.gender }}</p>
+            <p><span>Phone:</span> {{ data.patient.phone }}</p>
+            <p><span>Status:</span> {{ data.patient.status }}</p>
+        </div>
+
+        <div class="prescription-list">
+            <h3>Prescribed Medicines:</h3>
+            {% if data.prescriptions %}
+                {% for prescription in data.prescriptions %}
+                <div class="prescription-item">
+                    <p><strong>{{ prescription.medicine_name }}</strong></p>
+                    <p>Quantity: {{ prescription.quantity }} | Dosage: {{ prescription.dosage }}</p>
+                    <p>
+                        Stock Available: {{ prescription.stock }}
+                        {% if prescription.sufficient_stock %}
+                            <span class="stock-sufficient">✓ Sufficient Stock</span>
+                        {% else %}
+                            <span class="stock-insufficient">✗ Insufficient Stock</span>
+                        {% endif %}
+                    </p>
+                </div>
+                {% endfor %}
+
+                <form method="POST" action="{{ url_for('dispense_medicine', patient_id=data.patient.id) }}" style="margin-top: 20px;">
+                    {% set all_sufficient = data.prescriptions | selectattr('sufficient_stock') | list | length == data.prescriptions | length %}
+                    <button type="submit" class="btn btn-success" {% if not all_sufficient %}disabled{% endif %}>
+                        Dispense Medicines
+                    </button>
+                    {% if not all_sufficient %}
+                        <p style="color: #e74c3c; margin-top: 10px;">Cannot dispense - insufficient stock for some medicines</p>
+                    {% endif %}
+                </form>
+            {% else %}
+                <p style="color: #7f8c8d;">No prescriptions found for this patient.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <h2>No Patients in Pharmacy Queue</h2>
+        <p>There are currently no patients waiting for medicine dispensing.</p>
+    </div>
+{% endif %}
+{% endblock %}
