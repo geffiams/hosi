@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Nurse Triage - Hospital Management{% endblock %}
+
+{% block header %}Nurse Triage{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h2>Patients Checked In</h2>
+    {% if visits %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Visit ID</th>
+                    <th>Patient Name</th>
+                    <th>Date of Birth</th>
+                    <th>Check-in Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visit in visits %}
+                <tr>
+                    <td>#{{ visit.id }}</td>
+                    <td>{{ visit.patient.full_name }}</td>
+                    <td>{{ visit.patient.date_of_birth.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ visit.check_in_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ visit.status }}</td>
+                    <td>
+                        <a href="{{ url_for('add_vitals', visit_id=visit.id) }}" class="btn btn-primary">Add Vitals</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No patients currently checked in.</p>
+    {% endif %}
+</div>
+
+<div class="section">
+    <h2>Instructions</h2>
+    <ul style="line-height: 1.8; color: #666;">
+        <li>Select a patient from the list above to record their vitals</li>
+        <li>After recording vitals, the patient status will automatically update to "Triaged"</li>
+        <li>Triaged patients will move to the next stage of care</li>
+    </ul>
+</div>
+{% endblock %}
