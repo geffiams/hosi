@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Add Vitals - Hospital Management{% endblock %}
+
+{% block header %}Add Patient Vitals{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h2>Patient Information</h2>
+    <p><strong>Name:</strong> {{ visit.patient.full_name }}</p>
+    <p><strong>Date of Birth:</strong> {{ visit.patient.date_of_birth.strftime('%Y-%m-%d') }}</p>
+    <p><strong>Visit ID:</strong> #{{ visit.id }}</p>
+    <p><strong>Check-in Time:</strong> {{ visit.check_in_time.strftime('%Y-%m-%d %H:%M') }}</p>
+</div>
+
+<div class="section">
+    <h2>Record Vitals</h2>
+    <form method="POST" action="{{ url_for('add_vitals', visit_id=visit.id) }}">
+        <div class="form-group">
+            <label for="blood_pressure">Blood Pressure *</label>
+            <input type="text" id="blood_pressure" name="blood_pressure" placeholder="e.g., 120/80" required>
+            <small style="color: #666;">Enter in format: systolic/diastolic (e.g., 120/80)</small>
+        </div>
+
+        <div class="form-group">
+            <label for="temperature">Temperature (°F) *</label>
+            <input type="number" id="temperature" name="temperature" step="0.1" placeholder="e.g., 98.6" required>
+            <small style="color: #666;">Enter temperature in Fahrenheit</small>
+        </div>
+
+        <div class="form-group">
+            <label for="weight">Weight (lbs) *</label>
+            <input type="number" id="weight" name="weight" step="0.1" placeholder="e.g., 150.5" required>
+            <small style="color: #666;">Enter weight in pounds</small>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <button type="submit" class="btn btn-primary">Submit Vitals</button>
+            <a href="{{ url_for('triage') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div class="section">
+    <p style="color: #666; font-style: italic;">
+        After submitting vitals, the patient's status will automatically update to "Triaged"
+        and you will be redirected to the triage dashboard.
+    </p>
+</div>
+{% endblock %}
