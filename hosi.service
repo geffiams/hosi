@@ -1,0 +1,28 @@
+[Unit]
+Description=Hosi Application Service
+After=network.target
+Documentation=https://github.com/geffiams/hosi
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/hosi
+ExecStart=/opt/hosi/start.sh
+ExecStop=/opt/hosi/stop.sh
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hosi
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+[Install]
+WantedBy=multi-user.target

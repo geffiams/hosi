@@ -1,0 +1,32 @@
+# Logs
+logs/
+*.log
+
+# Downloaded files
+downloads/
+
+# Backup directories
+backup_*/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-*
+
+# Installation artifacts
+*.deb
+*.rpm
+*.tar.gz
+*.tgz
+*.zip
