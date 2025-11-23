@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from datetime import datetime
-from models import db, Patient, Visit, Vitals
+from models import db, Patient, Visit, Vitals, Medicine, Prescription
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
@@ -121,6 +121,58 @@ def add_vitals(visit_id):
             db.session.rollback()
 
     return render_template('add_vitals.html', visit=visit)
+
+
+@app.route('/doctor', methods=['GET'])
+def doctor():
+    """Doctor view - list triaged patients"""
+    triaged_visits = Visit.query.filter_by(
+        status='Triaged'
+    ).order_by(Visit.check_in_time).all()
+
+    return render_template('doctor.html', visits=triaged_visits)
+
+
+@app.route('/doctor/patient/<int:visit_id>', methods=['GET', 'POST'])
+def doctor_patient(visit_id):
+    """View patient details and add diagnosis/prescriptions"""
+    visit = Visit.query.get_or_404(visit_id)
+
+    if request.method == 'POST':
+        diagnosis = request.form.get('diagnosis')
+        medicine_ids = request.form.getlist('medicine_id[]')
+        quantities = request.form.getlist('quantity[]')
+        dosages = request.form.getlist('dosage[]')
+
+        try:
+            # Save diagnosis
+            visit.diagnosis = diagnosis
+
+            # Save prescriptions
+            for i in range(len(medicine_ids)):
+                if medicine_ids[i] and quantities[i]:  # Only save if medicine and quantity are provided
+                    prescription = Prescription(
+                        visit_id=visit_id,
+                        medicine_id=int(medicine_ids[i]),
+                        quantity=int(quantities[i]),
+                        dosage=dosages[i] if i < len(dosages) else None
+                    )
+                    db.session.add(prescription)
+
+            # Update visit status to Pharmacy
+            visit.status = 'Pharmacy'
+
+            db.session.commit()
+            flash(f'Prescription saved for {visit.patient.full_name}. Status updated to Pharmacy.', 'success')
+            return redirect(url_for('doctor'))
+        except Exception as e:
+            flash(f'Error saving prescription: {str(e)}', 'error')
+            db.session.rollback()
+
+    # Get all medicines for dropdown
+    medicines = Medicine.query.order_by(Medicine.name).all()
+
+    return render_template('doctor_patient.html', visit=visit, medicines=medicines)
 
 
 @app.cli.command()

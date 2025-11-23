@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor - Triaged Patients{% endblock %}
+
+{% block header %}Doctor - Triaged Patients{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h2>Patients Ready for Consultation</h2>
+
+    {% if visits %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Check-in Time</th>
+                    <th>Blood Pressure</th>
+                    <th>Temperature</th>
+                    <th>Weight</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visit in visits %}
+                <tr>
+                    <td>{{ visit.patient.full_name }}</td>
+                    <td>{{ visit.age }} years</td>
+                    <td>{{ visit.check_in_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ visit.vitals.blood_pressure if visit.vitals else 'N/A' }}</td>
+                    <td>{{ visit.vitals.temperature if visit.vitals else 'N/A' }}°C</td>
+                    <td>{{ visit.vitals.weight if visit.vitals else 'N/A' }} kg</td>
+                    <td>
+                        <a href="{{ url_for('doctor_patient', visit_id=visit.id) }}" class="btn btn-primary">
+                            View Patient
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="text-align: center; padding: 40px; color: #888;">
+            No triaged patients waiting for consultation.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

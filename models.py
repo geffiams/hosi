@@ -33,16 +33,25 @@ class Visit(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
-    status = db.Column(db.String(50), default='Checked In')  # Checked In, Triaged, Completed
+    status = db.Column(db.String(50), default='Checked In')  # Checked In, Triaged, Pharmacy, Completed
+    diagnosis = db.Column(db.Text)  # Doctor's diagnosis
     check_in_time = db.Column(db.DateTime, default=datetime.utcnow)
     check_out_time = db.Column(db.DateTime)
 
     # Relationships
     patient = db.relationship('Patient', back_populates='visits')
     vitals = db.relationship('Vitals', back_populates='visit', uselist=False)
+    prescriptions = db.relationship('Prescription', back_populates='visit', lazy=True, cascade='all, delete-orphan')
 
     def __repr__(self):
         return f'<Visit {self.id} - Patient {self.patient_id} - {self.status}>'
+
+    @property
+    def age(self):
+        """Calculate patient age at visit time"""
+        today = datetime.utcnow().date()
+        dob = self.patient.date_of_birth
+        return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
 
 
 class Vitals(db.Model):
@@ -61,3 +70,40 @@ class Vitals(db.Model):
 
     def __repr__(self):
         return f'<Vitals Visit {self.visit_id}>'
+
+
+class Medicine(db.Model):
+    """Medicine model for inventory"""
+    __tablename__ = 'medicines'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(200), nullable=False, unique=True)
+    description = db.Column(db.Text)
+    stock = db.Column(db.Integer, default=0)
+    price = db.Column(db.Float, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relationship
+    prescriptions = db.relationship('Prescription', back_populates='medicine', lazy=True)
+
+    def __repr__(self):
+        return f'<Medicine {self.name}>'
+
+
+class Prescription(db.Model):
+    """Prescription model to link visits with medicines"""
+    __tablename__ = 'prescriptions'
+
+    id = db.Column(db.Integer, primary_key=True)
+    visit_id = db.Column(db.Integer, db.ForeignKey('visits.id'), nullable=False)
+    medicine_id = db.Column(db.Integer, db.ForeignKey('medicines.id'), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    dosage = db.Column(db.String(100))  # e.g., "1 tablet twice daily"
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relationships
+    visit = db.relationship('Visit', back_populates='prescriptions')
+    medicine = db.relationship('Medicine', back_populates='prescriptions')
+
+    def __repr__(self):
+        return f'<Prescription Visit {self.visit_id} - Medicine {self.medicine_id}>'
